@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HopWeb</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet" />
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    
+    <style>
+        /* CSS Variables - Upgraded to Modern Glassmorphism & Vivid Neon Accents */
+        :root {
+            --bg-main: #0b0b0c;
+            --bg-card: rgba(28, 28, 30, 0.7);
+            --bg-card-hover: rgba(44, 44, 46, 0.85);
+            --bg-modal: rgba(18, 18, 20, 0.95);
+            --bg-editor: #16161a;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --accent-blue: #007aff;
+            --accent-green: #34c759;
+            --accent-orange: #ff9500;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --nav-bg: rgba(18, 18, 20, 0.8); 
+            --font-ui: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow: hidden; 
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Premium Floating SVG Logo Components */
+        .logo-svg {
+            width: 40px;
+            height: 40px;
+            position: relative;
+            display: inline-block;
+        }
+        .logo-rect {
+            width: 26px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), #5ac8fa);
+            border-radius: 8px;
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            box-shadow: 0 4px 20px rgba(0, 122, 255, 0.5);
+        }
+        .logo-dot {
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            box-shadow: 0 0 15px rgba(255,255,255,1), 0 0 5px rgba(0, 122, 255, 0.5);
+            border: 2px solid var(--bg-main);
+        }
+
+        /* Screen Management */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            background-color: var(--bg-main);
+            z-index: 10;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- Auth (Login/Signup) Styles Enhanced --- */
+        .auth-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top, rgba(0, 122, 255, 0.12), transparent 60%);
+        }
+        .auth-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 380px;
+            border-radius: 28px;
+            padding: 40px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--glass-shadow);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .auth-header h2 {
+            font-size: 26px;
+            margin-top: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .auth-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-blue), #5ac8fa);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4);
+            transition: all 0.2s ease;
+        }
+        .auth-btn:active { transform: scale(0.96); opacity: 0.9; }
+        .auth-switch {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .auth-switch span {
+            color: var(--accent-blue);
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            padding: 20px 24px;
+            gap: 22px;
+            color: var(--text-muted);
+        }
+        .top-bar .material-symbols-rounded {
+            font-size: 26px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .top-bar .material-symbols-rounded:active {
+            color: var(--text-main);
+            transform: scale(0.9);
+        }
+
+        /* Home Screen Specifics */
+        .home-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 4vh;
+            flex: 1;
+            padding: 0 24px;
+            overflow-y: auto;
+            padding-bottom: 120px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .brand-text {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -1px;
+            background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .btn-outline {
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: var(--text-main);
+            padding: 16px 24px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-outline:active {
+            background: var(--bg-card-hover);
+            transform: scale(0.96);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .btn-icon {
+            width: 56px;
+            height: 56px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn-icon:active {
+            background: var(--bg-card-hover);
+            color: var(--text-main);
+            transform: scale(0.93);
+        }
+        .project-list-container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+        .empty-text {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-top: 40px;
+            font-weight: 500;
+        }
+        .project-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            padding: 20px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .project-card:active {
+            background: var(--bg-card-hover);
+            border-color: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        .project-info h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            letter-spacing: -0.2px;
+        }
+        .project-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Safe Area Bottom Nav UI */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 0 calc(16px + env(safe-area-inset-bottom, 16px)) 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-item.active {
+            color: var(--accent-blue);
+        }
+        .nav-item .material-symbols-rounded {
+            font-size: 26px;
+            transition: transform 0.2s ease;
+        }
+        .nav-item.active .material-symbols-rounded {
+            transform: translateY(-2px);
+        }
+
+        /* Modals Modernization */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background: var(--bg-modal);
+            width: 90%;
+            max-width: 380px;
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.8), 0 0 30px rgba(0, 122, 255, 0.15);
+            border: 1px solid rgba(255,255,255,0.1);
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 26px;
+            letter-spacing: -0.5px;
+        }
+        .form-group {
+            margin-bottom: 24px;
+        }
+        .form-label {
+            font-size: 12px;
+            color: var(--accent-blue);
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 16px;
+            padding: 12px 16px;
+            outline: none;
+            font-family: var(--font-ui);
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            border-color: var(--accent-blue);
+            background: rgba(0, 122, 255, 0.05);
+            box-shadow: 0 0 10px rgba(0, 122, 255, 0.2);
+        }
+        .template-cards {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .template-card {
+            min-width: 140px;
+            height: 90px;
+            background: rgba(30, 30, 32, 0.8);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .template-card.selected {
+            border-color: var(--accent-blue);
+            background: rgba(0, 122, 255, 0.15);
+        }
+        .check-icon {
+            position: absolute;
+            color: var(--accent-green);
+            font-size: 26px;
+            top: 10px;
+            right: 10px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-top: 32px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .modal-actions span {
+            cursor: pointer;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .modal-actions span:active {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* File Manager Screen Premium Redesign */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 20px;
+            background: var(--bg-main);
+        }
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .publish-btn {
+            background: linear-gradient(135deg, var(--accent-orange), #ff453a);
+            color: #fff;
+            padding: 18px;
+            margin: 0 20px 24px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.35);
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .publish-btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 10px rgba(255, 149, 0, 0.2);
+        }
+        .files-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            margin-bottom: 18px;
+        }
+        .files-tools {
+            display: flex;
+            gap: 22px;
+            color: var(--text-muted);
+        }
+        .files-tools .material-symbols-rounded {
+            cursor: pointer;
+            font-size: 26px;
+            transition: color 0.2s;
+        }
+        .files-tools .material-symbols-rounded:active {
+            color: var(--text-main);
+        }
+        .file-list-bg {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            flex: 1;
+            margin: 0 20px 110px 20px;
+            border-radius: 26px;
+            padding: 12px 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 0;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-item:active {
+            opacity: 0.6;
+        }
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            background: rgba(0, 122, 255, 0.12);
+            border-radius: 10px;
+        }
+
+        /* Editor Pro Screen Layout */
+        .editor-header {
+            background: #121214;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .editor-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .editor-tools {
+            display: flex;
+            gap: 22px;
+            color: var(--text-muted);
+        }
+        .editor-tools .material-symbols-rounded {
+            cursor: pointer;
+            font-size: 26px;
+            transition: color 0.2s;
+        }
+        .editor-tools .material-symbols-rounded:active {
+            color: var(--text-main);
+        }
+        .file-tab {
+            background: #242426;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            width: fit-content;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .editor-container {
+            flex: 1;
+            display: flex;
+            background: var(--bg-editor);
+            overflow: hidden;
+            position: relative;
+        }
+        .line-numbers {
+            width: 48px;
+            background: #0d0d0f;
+            color: #555559;
+            text-align: right;
+            padding: 16px 12px 16px 0;
+            font-family: var(--font-code);
+            font-size: 14px;
+            line-height: 24px;
+            border-right: 1px solid rgba(0, 122, 255, 0.2);
+            overflow: hidden;
+            user-select: none;
+        }
+        .code-area {
+            flex: 1;
+            background: transparent;
+            color: #f5f5f7; 
+            font-family: var(--font-code);
+            font-size: 14px;
+            line-height: 24px;
+            padding: 16px;
+            border: none;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+            tab-size: 4;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Bottom Row Accessory Keyboard */
+        .editor-bottom-bar {
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            border-top: 1px solid var(--border-color);
+            -webkit-overflow-scrolling: touch;
+        }
+        .editor-bottom-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .keyboard-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.08);
+            font-family: var(--font-code);
+            font-size: 18px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s ease;
+        }
+        .keyboard-btn:active { 
+            background: rgba(255, 255, 255, 0.18); 
+            transform: scale(0.93);
+        }
+        .run-btn {
+            background: rgba(52, 199, 89, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 199, 89, 0.4);
+            box-shadow: 0 0 15px rgba(52, 199, 89, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+        .run-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 5px rgba(52, 199, 89, 0.2);
+        }
+
+        /* Preview Viewport Screen */
+        .preview-header {
+            display: flex;
+            align-items: center;
+            padding: 20px 16px;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .preview-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #fff;
+        }
+        .fullscreen-btn {
+            cursor: pointer; 
+            font-size: 30px; 
+            color: var(--accent-blue);
+            transition: all 0.2s ease;
+        }
+        .fullscreen-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Context Sub-menus Minimal styling */
+        .context-item {
+            padding: 18px 24px;
+            font-size: 16px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 600;
+        }
+        .context-item:active {
+            background: rgba(255,255,255,0.06); 
+        }
+
+        /* Extended Pills Grid */
+        .file-type-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+        .type-pill {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-muted);
+            padding: 10px 18px;
+            border-radius: 22px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .type-pill:active {
+            transform: scale(0.95);
+        }
+        .type-pill.active {
+            background: rgba(0, 122, 255, 0.15);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(0, 122, 255, 0.2);
+        }
+        .file-input-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 4px 16px;
+            transition: all 0.2s ease;
+            margin-bottom: 10px;
+        }
+        .file-input-container:focus-within {
+            border-color: var(--accent-blue);
+            background: rgba(0, 122, 255, 0.05);
+        }
+        .file-input-container .form-input {
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+        }
+        .file-input-container .form-input:focus {
+            box-shadow: none;
+        }
+        .file-extension-label {
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 600;
+            font-family: var(--font-ui);
+            user-select: none;
+        }
+
+        /* --- Settings Screen Premium CSS --- */
+        .settings-header {
+            display: flex;
+            align-items: center;
+            padding: 22px 20px;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-left: 18px;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+        .settings-content {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* --- PREMIUM HAND-DRAWN MATCHED USER CARD --- */
+        .user-profile-card {
+            background: linear-gradient(135deg, rgba(32, 32, 35, 0.9), rgba(18, 18, 20, 0.95));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .user-profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), #5ac8fa);
+        }
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0,122,255,0.1) 0%, rgba(0,122,255,0.3) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            box-shadow: inset 0 0 10px rgba(0, 122, 255, 0.2);
+            border: 1px solid rgba(0, 122, 255, 0.3);
+        }
+        .profile-avatar .material-symbols-rounded {
+            font-size: 34px;
+        }
+        .profile-info {
+            flex: 1;
+        }
+        .profile-info h4 {
+            margin: 0 0 4px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+        }
+        .profile-info p {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: var(--font-code);
+            letter-spacing: 0.5px;
+        }
+        .profile-badge {
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 122, 255, 0.12);
+            padding: 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+
+        /* Settings Cards Premium UI */
+        .settings-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 22px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        }
+        .settings-card:active {
+            background: var(--bg-card-hover);
+            transform: scale(0.97);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .settings-icon-wrapper {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .telegram-icon {
+            background: rgba(90, 200, 250, 0.12);
+            color: #5ac8fa;
+        }
+        .version-icon {
+            background: rgba(52, 199, 89, 0.12);
+            color: #34c759;
+        }
+        .logout-icon {
+            background: rgba(255, 59, 48, 0.12);
+            color: #ff3b30;
+        }
+        .settings-info {
+            flex: 1;
+        }
+        .settings-info h4 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.1px;
+        }
+        .settings-info p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* --- COLOUR PALETTE PAGES --- */
+        .color-card {
+            transition: all 0.25s ease;
+        }
+        .king-design {
+            border: 1px solid rgba(255, 214, 10, 0.3);
+            background: linear-gradient(135deg, rgba(32,32,35,0.8), rgba(40, 32, 10, 0.6));
+            box-shadow: 0 4px 15px rgba(255, 214, 10, 0.1);
+        }
+        .king-design:active {
+            box-shadow: 0 0 25px rgba(255, 214, 10, 0.4);
+            transform: scale(0.97);
+        }
+        .king-text {
+            background: linear-gradient(135deg, #ffd60a, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        /* --- ideaSky App Container Framework --- */
+        .ideasky-container {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            padding-bottom: 120px;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .sky-title {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #ffffff, #8e8e93);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sky-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 22px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sky-card:active {
+            transform: translateY(-2px);
+            border-color: rgba(0, 122, 255, 0.4);
+            background: var(--bg-card-hover);
+        }
+        .sky-img-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .sky-img-wrapper .material-symbols-rounded {
+            font-size: 30px;
+            color: var(--accent-blue);
+        }
+        /* New Mobile Friendly Thumbnail Style */
+        .sky-img-thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+        .sky-details {
+            flex: 1;
+            min-width: 0;
+        }
+        .sky-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sky-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .sky-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sky-action-icon {
+            color: var(--text-muted);
+            font-size: 26px;
+        }
+
+        /* --- DOWNLOAD DIALOG BOX INTERFACE --- */
+        .download-box {
+            text-align: center;
+            padding: 24px 12px;
+        }
+        .dl-icon-container {
+            margin-bottom: 24px;
+            position: relative;
+            display: inline-block;
+            width: 76px;
+            height: 76px;
+        }
+        .dl-spinner {
+            width: 76px;
+            height: 76px;
+            border: 4px solid rgba(0, 122, 255, 0.1);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .dl-spinner.active {
+            display: block;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .dl-static-icon {
+            font-size: 44px;
+            color: var(--accent-orange);
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .dl-name {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        .dl-size {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-weight: 600;
+        }
+        .btn-download-trigger {
+            background: linear-gradient(135deg, var(--accent-blue), #0051a3);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s;
+        }
+        .btn-download-trigger:active {
+            transform: scale(0.96);
+        }
+        .dl-progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .dl-progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+        .dl-status-text {
+            font-size: 13px;
+            color: var(--accent-blue);
+            margin-top: 12px;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* New Premium ideaSky Filter Tabs & Lock Elements CSS */
+        .sky-filter-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .sky-filter-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .sky-filter-btn.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-blue), #0051a3);
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+        .sky-filter-btn.pro-btn.active {
+            background: linear-gradient(135deg, var(--accent-orange), #ff453a);
+            border-color: var(--accent-orange);
+            box-shadow: 0 4px 12px rgba(255, 149, 0, 0.3);
+        }
+        
+        /* Updated Premium Badge UI with Amount Logo */
+        .badge-premium {
+            background: rgba(255, 149, 0, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(255, 149, 0, 0.3);
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 8px rgba(255, 149, 0, 0.2);
+        }
+        .badge-free {
+            background: rgba(52, 199, 89, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 199, 89, 0.3);
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+        .amount-logo {
+            font-size: 15px !important;
+            color: var(--accent-orange);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-auth" class="screen active">
+        <div class="auth-container">
+            <div id="login-form-box" class="auth-box">
+                <div class="auth-header">
+                    <div class="logo-svg" style="transform: scale(1.4); margin-bottom: 12px;">
+                        <div class="logo-rect"></div>
+                        <div class="logo-dot"></div>
+                    </div>
+                    <h2>Welcome Back</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Login to continue your engine</p>
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Email</span>
+                    <input type="email" id="login-email" class="form-input" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Password</span>
+                    <input type="password" id="login-password" class="form-input" placeholder="Enter your password">
+                </div>
+                <button class="auth-btn" onclick="handleLogin()">Login</button>
+                <div class="auth-switch">
+                    Don't have an account? <span onclick="toggleAuthMode()">Sign Up</span>
+                </div>
+            </div>
+
+            <div id="signup-form-box" class="auth-box" style="display: none;">
+                <div class="auth-header">
+                    <div class="logo-svg" style="transform: scale(1.4); margin-bottom: 12px;">
+                        <div class="logo-rect"></div>
+                        <div class="logo-dot"></div>
+                    </div>
+                    <h2>Create Account</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Join HopWeb today</p>
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Username</span>
+                    <input type="text" id="signup-username" class="form-input" placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Phone Number</span>
+                    <input type="number" id="signup-phone" class="form-input" placeholder="10-digit mobile number">
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Email</span>
+                    <input type="email" id="signup-email" class="form-input" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <span class="form-label">Password</span>
+                    <input type="password" id="signup-password" class="form-input" placeholder="Create a password">
+                </div>
+                <button class="auth-btn" onclick="handleSignup()">Sign Up</button>
+                <div class="auth-switch">
+                    Already have an account? <span onclick="toggleAuthMode()">Login</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-home" class="screen">
+        <div class="top-bar">
+            <span class="material-symbols-rounded">info</span>
+            <span class="material-symbols-rounded" id="nav-settings-btn">settings</span>
+        </div>
+        
+        <div class="home-center">
+            <div class="brand">
+                <div class="logo-svg">
+                    <div class="logo-rect"></div>
+                    <div class="logo-dot"></div>
+                </div>
+                <div class="brand-text">HopWeb</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-outline" onclick="openCreateProjectModal()">
+                    <span class="material-symbols-rounded" style="font-size: 24px; color: var(--accent-blue);">add_circle</span>
+                    Create Project
+                </button>
+                <button class="btn-icon">
+                    <span class="material-symbols-rounded">account_tree</span>
+                </button>
+            </div>
+
+            <div class="project-list-container" id="project-list">
+                <div class="empty-text">No projects.</div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchMainTab('screen-home', this)">
+                <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">home</span>
+                Home
+            </div>
+            <div class="nav-item" onclick="switchMainTab('screen-ideasky', this)">
+                <span class="material-symbols-rounded">cloud_circle</span>
+                ideaSky
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-ideasky" class="screen">
+        <div class="top-bar">
+            <span class="material-symbols-rounded">search</span>
+            <span class="material-symbols-rounded" onclick="showScreen('screen-settings')">settings</span>
+        </div>
+        <div class="ideasky-container">
+            <div class="sky-title">ideaSky Store</div>
+            
+            <div class="sky-filter-container">
+                <div class="sky-filter-btn active" id="filter-free-btn" onclick="setSkyFilter('free')">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">code</span>
+                    FREE CODE
+                </div>
+                <div class="sky-filter-btn pro-btn" id="filter-pro-btn" onclick="setSkyFilter('pro')">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">lock</span>
+                    PRO CODE
+                </div>
+            </div>
+
+            <div id="sky-file-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+        <div class="bottom-nav">
+            <div class="nav-item" onclick="switchMainTab('screen-home', this)">
+                <span class="material-symbols-rounded">home</span>
+                Home
+            </div>
+            <div class="nav-item active" onclick="switchMainTab('screen-ideasky', this)">
+                <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">cloud_circle</span>
+                ideaSky
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+        <div class="settings-header">
+            <span class="material-symbols-rounded" onclick="showScreen('screen-home')" style="cursor:pointer; font-size: 28px;">arrow_back</span>
+            <div class="settings-title">Settings</div>
+        </div>
+        
+        <div class="settings-content">
+            <div class="user-profile-card">
+                <div class="profile-avatar">
+                    <span class="material-symbols-rounded">account_circle</span>
+                </div>
+                <div class="profile-info">
+                    <h4>Mobile Number</h4>
+                    <p id="settings-mobile-number">Loading...</p>
+                </div>
+                <div class="profile-badge">
+                    <span class="material-symbols-rounded" style="font-size: 26px; font-variation-settings: 'FILL' 1;">verified</span>
+                </div>
+            </div>
+
+            <div class="settings-card" onclick="openTelegramLink()">
+                <div class="settings-icon-wrapper telegram-icon">
+                    <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">send</span>
+                </div>
+                <div class="settings-info">
+                    <h4>Join Telegram</h4>
+                    <p>Community & Support</p>
+                </div>
+                <span class="material-symbols-rounded" style="color:var(--text-muted); font-size:24px;">chevron_right</span>
+            </div>
+
+            <div class="settings-card" style="cursor: default;">
+                <div class="settings-icon-wrapper version-icon">
+                    <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">new_releases</span>
+                </div>
+                <div class="settings-info">
+                    <h4>App Version</h4>
+                    <p id="app-version-display">Checking...</p>
+                </div>
+            </div>
+
+            <div class="settings-card" onclick="showScreen('screen-colours')">
+                <div class="settings-icon-wrapper" style="background: rgba(255, 214, 10, 0.15); color: #ffd60a;">
+                    <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">palette</span>
+                </div>
+                <div class="settings-info">
+                    <h4>Colour Tap</h4>
+                    <p>colour Top 5</p>
+                </div>
+                <span class="material-symbols-rounded" style="color:var(--text-muted); font-size:24px;">chevron_right</span>
+            </div>
+
+            <div class="settings-card" onclick="openLogoutModal()">
+                <div class="settings-icon-wrapper logout-icon">
+                    <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 0;">logout</span>
+                </div>
+                <div class="settings-info">
+                    <h4 style="color: #ff3b30;">Logout</h4>
+                    <p>Sign out of your account</p>
+                </div>
+                <span class="material-symbols-rounded" style="color:var(--text-muted); font-size:24px;">chevron_right</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-colours" class="screen">
+        <div class="settings-header">
+            <span class="material-symbols-rounded" onclick="showScreen('screen-settings')" style="cursor:pointer; font-size: 28px;">arrow_back</span>
+            <div class="settings-title">Colour Scripts</div>
+        </div>
+        
+        <div class="settings-content">
+            <div class="settings-card color-card" onclick="saveColourData('Red', '#ff3b30')">
+                <div class="settings-icon-wrapper" style="background: rgba(255, 59, 48, 0.15); font-size: 22px;">🔴</div>
+                <div class="settings-info">
+                    <h4 style="color: #ff3b30;">Top 1 Red</h4>
+                    <p>Apply red aesthetic</p>
+                </div>
+            </div>
+            <div class="settings-card color-card" onclick="saveColourData('Blue', '#007aff')">
+                <div class="settings-icon-wrapper" style="background: rgba(0, 122, 255, 0.15); font-size: 22px;">🔵</div>
+                <div class="settings-info">
+                    <h4 style="color: #007aff;">Top 2 Blue</h4>
+                    <p>Apply blue aesthetic</p>
+                </div>
+            </div>
+            <div class="settings-card color-card" onclick="saveColourData('Kidding', '#34c759')">
+                <div class="settings-icon-wrapper" style="background: rgba(52, 199, 89, 0.15); font-size: 22px;">🟢</div>
+                <div class="settings-info">
+                    <h4 style="color: #34c759;">Top 3 Kidding</h4>
+                    <p>Apply green aesthetic</p>
+                </div>
+            </div>
+            <div class="settings-card color-card" onclick="saveColourData('Pink', '#ff2d55')">
+                <div class="settings-icon-wrapper" style="background: rgba(255, 45, 85, 0.15); font-size: 22px;">🩷</div>
+                <div class="settings-info">
+                    <h4 style="color: #ff2d55;">Top 4 Pink</h4>
+                    <p>Apply pink aesthetic</p>
+                </div>
+            </div>
+            <div class="settings-card color-card king-design" onclick="saveColourData('King', '#ffd60a')">
+                <div class="settings-icon-wrapper" style="background: rgba(255, 214, 10, 0.2); font-size: 22px; box-shadow: 0 0 15px rgba(255, 214, 10, 0.4);">👑</div>
+                <div class="settings-info">
+                    <h4 class="king-text">King design colour</h4>
+                    <p style="color: rgba(255, 214, 10, 0.8);">Premium UI aesthetic</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-files" class="screen">
+        <div class="header-bar">
+            <div class="header-title" id="fm-project-name">My Website</div>
+            <span class="material-symbols-rounded" onclick="showScreen('screen-home')" style="cursor:pointer; font-size: 28px;">close</span>
+        </div>
+
+        <div class="publish-btn">
+            <span class="material-symbols-rounded">cloud_upload</span>
+            Publish Your Website
+        </div>
+
+        <div class="files-header">
+            <div style="font-size: 18px; font-weight: 700; letter-spacing: -0.3px;">Website</div>
+            <div class="files-tools">
+                <span class="material-symbols-rounded">search</span>
+                <span class="material-symbols-rounded">account_tree</span>
+                <span class="material-symbols-rounded" onclick="createNewFile()">add</span>
+                <span class="material-symbols-rounded" onclick="triggerHtmlUpload()">upload_file</span>
+                <input type="file" id="html-file-uploader" accept=".html" style="display: none;" onchange="handleHtmlFileUpload(this)">
+            </div>
+        </div>
+
+        <div class="file-list-bg" id="file-list"></div>
+    </div>
+
+    <div id="screen-editor" class="screen">
+        <div class="editor-header">
+            <div class="editor-top">
+                <div style="font-weight: 700; font-size: 19px; letter-spacing: -0.4px;">HopWeb</div>
+                <div class="editor-tools">
+                    <span class="material-symbols-rounded" onclick="document.execCommand('undo')">undo</span>
+                    <span class="material-symbols-rounded" onclick="document.execCommand('redo')">redo</span>
+                    <span class="material-symbols-rounded" onclick="saveCurrentFile()">save</span>
+                </div>
+            </div>
+            <div class="file-tab" onclick="showScreen('screen-files')">
+                <span class="material-symbols-rounded" style="font-size: 18px; color: var(--accent-blue);">description</span>
+                <span id="editor-filename">index.html</span>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="line-numbers" id="line-numbers">1</div>
+            <textarea class="code-area" id="code-editor" spellcheck="false" oninput="updateEditor()"></textarea>
+        </div>
+
+        <div class="editor-bottom-bar">
+            <button class="keyboard-btn" onclick="insertText('Func ')" style="font-family: var(--font-ui);">Func</button>
+            <button class="keyboard-btn" onclick="insertText('  ')"><span class="material-symbols-rounded" style="font-size: 20px;">sync_alt</span></button>
+            <button class="keyboard-btn" onclick="insertText('<')">&lt;</button>
+            <button class="keyboard-btn" onclick="insertText('>')">&gt;</button>
+            <button class="keyboard-btn" onclick="insertText('{')">{</button>
+            <button class="keyboard-btn" onclick="insertText('}')">}</button>
+            <button class="keyboard-btn" onclick="insertText('[')">[</button>
+            <button class="keyboard-btn" onclick="insertText(']')">]</button>
+            <button class="keyboard-btn" onclick="insertText('(')">(</button>
+            <button class="keyboard-btn" onclick="insertText(')')">)</button>
+            <button class="keyboard-btn" onclick="insertText(';')">;</button>
+            <button class="run-btn" onclick="runPreview()">
+                <span class="material-symbols-rounded" style="font-size: 32px; font-variation-settings: 'FILL' 1;">play_arrow</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-preview" class="screen">
+        <div class="preview-header">
+            <span class="material-symbols-rounded" onclick="showScreen('screen-editor')" style="cursor:pointer; font-size: 28px;">arrow_back</span>
+            <div style="font-size: 20px; font-weight: 700; margin-left: 16px; flex: 1; letter-spacing: -0.3px;">Preview</div>
+            <span class="material-symbols-rounded fullscreen-btn" onclick="toggleFullScreenPreview()">fullscreen</span>
+        </div>
+        <iframe id="preview-frame" class="preview-iframe" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
+    </div>
+
+    <div id="modal-create" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">Create Project</div>
+            
+            <div class="form-group">
+                <span class="form-label">Website Icon</span>
+                <div style="display: flex; justify-content: center; margin: 12px 0;">
+                    <div class="logo-svg">
+                        <div class="logo-rect"></div>
+                        <div class="logo-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">Project Name</span>
+                <input type="text" id="new-project-name" class="form-input" value="My Website">
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">Template</span>
+                <div class="template-cards">
+                    <div class="template-card selected">
+                        Base Template
+                        <span class="material-symbols-rounded check-icon" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                    </div>
+                    <div class="template-card" style="background:#2c2c2e; width:40px; min-width:40px; border:none;"></div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <span onclick="closeModals()">IMPORT PROJECT</span>
+                <span onclick="createProject()">OK</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sky-download" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="max-width:350px;" onclick="event.stopPropagation()">
+            <div class="download-box">
+                <div class="dl-icon-container">
+                    <div class="dl-spinner" id="sky-dl-spinner"></div>
+                    <span class="material-symbols-rounded dl-static-icon" id="sky-dl-icon">description</span>
+                </div>
+                <div class="dl-name" id="sky-dl-name">File Name.html</div>
+                <div class="dl-size" id="sky-dl-size">0.0 MB</div>
+                
+                <button class="btn-download-trigger" id="sky-dl-btn" onclick="startSkyDownload()">
+                    <span class="material-symbols-rounded">download</span>
+                    Download Code
+                </button>
+
+                <div class="dl-progress-bar-bg" id="sky-dl-progress-bg">
+                    <div class="dl-progress-bar-fill" id="sky-dl-progress-fill"></div>
+                </div>
+                <div class="dl-status-text" id="sky-dl-status">Downloading...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-alert" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <div class="modal-title" id="alert-title">Notification</div>
+            <p id="alert-msg" style="color: var(--text-muted); margin-bottom: 26px; line-height: 1.5; font-size: 15px;"></p>
+            <div class="modal-actions" style="justify-content: center;">
+                <span onclick="closeModals()" id="alert-btn">OKAY</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-project-context" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="padding: 16px 0; width: 85%; max-width: 300px; border-radius: 24px; text-align: left;" onclick="event.stopPropagation()">
+            <div id="context-project-name" style="padding: 10px 24px 18px 24px; font-weight: 700; font-size: 19px; color: #ffffff; border-bottom: 1px solid var(--border-color)">Project Name</div>
+            <div class="context-item" onclick="renameProjectAction()">Rename Project</div>
+            <div class="context-item" onclick="exportProjectAction()">Export Website to ZIP</div>
+            <div class="context-item" onclick="deleteProjectAction()">Delete Website</div>
+        </div>
+    </div>
+    
+    <div id="modal-delete-project" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="text-align: left; max-width: 340px; padding: 26px;" onclick="event.stopPropagation()">
+            <div class="modal-title" style="margin-bottom: 16px; font-size: 19px;">Delete Project</div>
+            <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 15px;">Are you sure you want to delete '<span id="delete-projectname-display" style="color: var(--text-main); font-weight: 600;"></span>' ?</p>
+            <div class="modal-actions" style="justify-content: flex-end; gap: 20px;">
+                <span onclick="closeModals()" style="color: var(--text-muted);">CANCEL</span>
+                <span onclick="confirmDeleteProject()" style="color: #ff3b30;">DELETE</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-file-context" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="padding: 16px 0; width: 85%; max-width: 300px; border-radius: 24px; text-align: left;" onclick="event.stopPropagation()">
+            <div id="context-filename-header" style="padding: 10px 24px 18px 24px; font-weight: 700; font-size: 19px; color: #ffffff; border-bottom: 1px solid var(--border-color)">filename.html</div>
+            <div class="context-item" onclick="closeModals()">Open with Other Apps</div>
+            <div class="context-item" onclick="renameFileAction()">Rename</div>
+            <div class="context-item" onclick="deleteFileAction()">Delete</div>
+            <div class="context-item" onclick="closeModals()">Copy Path</div>
+            <div class="context-item" onclick="closeModals()">Move</div>
+            <div class="context-item" onclick="closeModals()">Copy</div>
+        </div>
+    </div>
+
+    <div id="modal-create-file" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="max-width: 350px; padding: 26px;" onclick="event.stopPropagation()">
+            <div class="modal-title" style="margin-bottom: 20px; font-size: 19px;">Create</div>
+            
+            <div class="file-type-grid">
+                <div class="type-pill" onclick="selectFileType(this, '')">Folder</div>
+                <div class="type-pill" onclick="selectFileType(this, '')">Empty File</div>
+                <div class="type-pill active" onclick="selectFileType(this, '.html')">HTML File</div>
+                <div class="type-pill" onclick="selectFileType(this, '.css')">CSS File</div>
+                <div class="type-pill" onclick="selectFileType(this, '.js')">JS File</div>
+                <div class="type-pill" onclick="selectFileType(this, '.php')">PHP File</div>
+                <div class="type-pill" onclick="selectFileType(this, '.php')">PHP Webpage</div>
+                <div class="type-pill" onclick="selectFileType(this, '.xml')">XML File</div>
+                <div class="type-pill" onclick="selectFileType(this, '.json')">JSON File</div>
+            </div>
+
+            <div class="file-input-container">
+                <input type="text" id="new-file-name-input" class="form-input" placeholder="New File" style="flex: 1; margin-bottom: 0;">
+                <span id="new-file-extension" class="file-extension-label">.html</span>
+            </div>
+
+            <div class="modal-actions" style="justify-content: flex-end; margin-top: 10px;">
+                <span onclick="confirmCreateFile()" style="color: var(--accent-blue);">OK</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-delete" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="text-align: left; max-width: 340px; padding: 26px;" onclick="event.stopPropagation()">
+            <div class="modal-title" style="margin-bottom: 16px; font-size: 19px;">Delete</div>
+            <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 15px;">Are you sure you want to delete '<span id="delete-filename-display" style="color: var(--text-main); font-weight: 600;"></span>' ?</p>
+            <div class="modal-actions" style="justify-content: flex-end; gap: 20px;">
+                <span onclick="closeModals()" style="color: var(--text-muted);">CANCEL</span>
+                <span onclick="confirmDeleteFile()" style="color: #ff3b30;">DELETE</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-logout" class="modal-overlay" onclick="closeModals()">
+        <div class="modal-content" style="text-align: left; max-width: 340px; padding: 26px;" onclick="event.stopPropagation()">
+            <div class="modal-title" style="margin-bottom: 16px; font-size: 19px;">Logout</div>
+            <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 15px;"></p>
+            <div class="modal-actions" style="justify-content: flex-end; gap: 20px;">
+                <span onclick="closeModals()" style="color: var(--text-muted);">Back</span>
+                <span onclick="processLogout()" style="color: #ff3b30;">Logout</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- AUTHENTICATION LOGIC --- */
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        function checkAuthState() {
+            const loggedInUser = localStorage.getItem('hopweb_active_user');
+            if (loggedInUser) {
+                const userObj = JSON.parse(loggedInUser);
+                const displayEl = document.getElementById('settings-mobile-number');
+                if (displayEl) displayEl.innerText = userObj.phone;
+                
+                showScreen('screen-home');
+            } else {
+                showScreen('screen-auth');
+            }
+        }
+
+        function toggleAuthMode() {
+            const loginBox = document.getElementById('login-form-box');
+            const signupBox = document.getElementById('signup-form-box');
+            if (loginBox.style.display === 'none') {
+                loginBox.style.display = 'block';
+                signupBox.style.display = 'none';
+            } else {
+                loginBox.style.display = 'none';
+                signupBox.style.display = 'block';
+            }
+        }
+
+        function handleSignup() {
+            const username = document.getElementById('signup-username').value.trim();
+            const phone = document.getElementById('signup-phone').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            if (!username || !phone || !email || !password) {
+                showAlert("Error", "Please fill in all fields.", "OK");
+                return;
+            }
+
+            if (!/^\d{10}$/.test(phone)) {
+                showAlert("Invalid Input", "Phone number must be exactly 10 digits (e.g. 1234567890).", "OK");
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                showAlert("Invalid Input", "Please provide a valid email address.", "OK");
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert("Invalid Input", "Password must be at least 6 characters.", "OK");
+                return;
+            }
+
+            const newUser = { username, phone, email, password };
+            localStorage.setItem('hopweb_saved_user_' + email, JSON.stringify(newUser));
+            localStorage.setItem('hopweb_active_user', JSON.stringify(newUser));
+            
+            checkAuthState(); 
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!email || !password) {
+                showAlert("Error", "Please fill in email and password.", "OK");
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                showAlert("Invalid Input", "Please provide a valid email address.", "OK");
+                return;
+            }
+
+            const savedUserStr = localStorage.getItem('hopweb_saved_user_' + email);
+            if (savedUserStr) {
+                const savedUser = JSON.parse(savedUserStr);
+                if (savedUser.password === password) {
+                    localStorage.setItem('hopweb_active_user', JSON.stringify(savedUser));
+                    checkAuthState();
+                } else {
+                    showAlert("Login Failed", "Incorrect password. Please try again.", "OK");
+                }
+            } else {
+                showAlert("Not Found", "Account not found. Please Sign Up.", "OK");
+            }
+        }
+
+        function openLogoutModal() {
+            document.getElementById('modal-logout').classList.add('active');
+        }
+
+        function processLogout() {
+            localStorage.removeItem('hopweb_active_user');
+            closeModals();
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-password').value = '';
+            showScreen('screen-auth');
+        }
+
+        /* --- PREVIOUS STATE MANAGEMENT --- */
+        let projects = [];
+        try {
+            const storedData = JSON.parse(localStorage.getItem('hopweb_projects'));
+            if (Array.isArray(storedData)) {
+                projects = storedData;
+            } else {
+                projects = [];
+            }
+        } catch (e) {
+            projects = [];
+        }
+        
+        let currentProjectId = null;
+        let currentFilename = null;
+        let activeContextFile = null;
+        let activeContextProjectId = null; 
+
+        const defaultHTML = `<!doctype html>\n<html>\n    <head>\n        <meta charset="UTF-8">\n        <meta name="viewport" id="viewport" content="width=device-width, initial-scale=1">\n        <title>My Website</title>\n    </head>\n    <body>\n        <h1>My Website</h1>\n        <div>\n            Hello World!\n        </div>\n    </body>\n</html>`;
+
+        // ideaSky Premium Integration Data Structure Setup with Optional imageUrl
+        const ideaSkyFiles = [
+            { id: 'sky_1', name: 'Portfolio Template', size: '1.2 MB', isPro: false, amount: 0, imageUrl: null, code: '<!DOCTYPE html>\n<html>\n<head>\n<title>Portfolio</title>\n</head>\n<body style="background:#121212; color:#fff;">\n<h1>Welcome to My Portfolio</h1>\n</body>\n</html>' },
+            { id: 'sky_2', name: 'E-Commerce UI Front', size: '2.4 MB', isPro: true, amount: 150, imageUrl: null, code: '<!DOCTYPE html>\n<html>\n<head>\n<title>Shop</title>\n</head>\n<body style="background:#111; color:#fff;">\n<h1>Sky Premium Shop</h1>\n</body>\n</html>' },
+            { id: 'sky_3', name: 'Modern Login Dashboard', size: '0.8 MB', isPro: false, amount: 0, imageUrl: null, code: '<!DOCTYPE html>\n<html>\n<head>\n<title>Login</title>\n</head>\n<body style="background:#1a1a1a; color:#ff4444;">\n<h1>Admin Access Control</h1>\n</body>\n</html>' },
+            { id: 'sky_4', name: 'Arrow Puzzle Tap Tap', size: '3.1 MB', isPro: true, amount: 350, imageUrl: null, code: '<!DOCTYPE html>\n<html>\n<head>\n<title>Arrow Puzzle</title>\n</head>\n<body style="background:#0f0f0f; color:#fff;">\n<h1>Arrow Puzzle Game Base</h1>\n</body>\n</html>' }
+        ];
+        let selectedSkyFile = null;
+        let activeSkyFilter = 'free'; // Default filter tab tracker script setup
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCM0lZPg537_ZQ8I_BhxF2RJ7aOr5WOym4",
+          authDomain: "hop-web-3f2c0.firebaseapp.com",
+          databaseURL: "https://hop-web-3f2c0-default-rtdb.firebaseio.com",
+          projectId: "hop-web-3f2c0",
+          storageBucket: "hop-web-3f2c0.firebasestorage.app",
+          messagingSenderId: "845336949275",
+          appId: "1:845336949275:web:db8f023ae61b0b47423ebe"
+        };
+
+        let app, database;
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            setupFirebaseListeners();
+            setupVersionCheck(); 
+        } catch(e) {
+            console.warn("Firebase not initialized. Running in Local Mode.");
+        }
+
+        let userId = localStorage.getItem('hopweb_uid');
+        let displayId = localStorage.getItem('hopweb_display_id');
+        
+        if(!userId) {
+            let randomStr = Math.random().toString(36).substr(2, 4).toUpperCase();
+            let randomNum = Math.floor(Math.random() * 900) + 100;
+            
+            userId = 'user_' + randomStr + randomNum;
+            displayId = 'Hopweb-' + randomStr + randomNum;
+            
+            localStorage.setItem('hopweb_uid', userId);
+            localStorage.setItem('hopweb_display_id', displayId);
+        }
+        
+        if(!displayId) {
+            displayId = 'Hopweb-' + userId.replace('user_', '').toUpperCase().substr(0, 6);
+            localStorage.setItem('hopweb_display_id', displayId);
+        }
+
+        function setupFirebaseListeners() {
+            if(!database) return;
+
+            database.ref('users/' + userId + '/blocked').on('value', (snapshot) => {
+                if(snapshot.val() === true) {
+                    showAlert("Access Denied", "Your account has been blocked from using HopWeb.", "EXIT");
+                    document.getElementById('code-editor').disabled = true;
+                }
+            });
+
+            database.ref('announcements/latest').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if(data && data.message) {
+                    showAlert(data.title || "Announcement", data.message, "Okay");
+                }
+            });
+
+            database.ref('links').on('value', (snapshot) => {
+                const links = snapshot.val();
+                if(links) {
+                    window.telegramLink = links.telegram;
+                    window.youtubeLink = links.youtube;
+                }
+            });
+        }
+        
+        function saveToFirebase(proj) {
+            if(!database) return;
+            try {
+                let fbProj = JSON.parse(JSON.stringify(proj));
+                let safeFiles = {};
+                for (let filename in fbProj.files) {
+                    let safeName = filename.replace(/[\.\#\$\/\[\]]/g, "_");
+                    safeFiles[safeName] = fbProj.files[filename];
+                }
+                fbProj.files = safeFiles;
+                database.ref('users/' + userId + '/projects/' + fbProj.id).set(fbProj);
+            } catch(e) {
+                console.error("Firebase Sync Error", e);
+            }
+        }
+
+        /* --- UI NAVIGATION --- */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if(screenId === 'screen-home') renderHome();
+            if(screenId === 'screen-ideasky') renderIdeaSkyStore();
+        }
+
+        function switchMainTab(screenId, el) {
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+            showScreen(screenId);
+        }
+
+        function openCreateProjectModal() {
+            document.getElementById('modal-create').classList.add('active');
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        function showAlert(title, msg, btnText) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-msg').innerText = msg;
+            document.getElementById('alert-btn').innerText = btnText || "OKAY";
+            document.getElementById('modal-alert').classList.add('active');
+        }
+
+        /* --- COLOUR SCRIPT SAVE LOGIC --- */
+        function saveColourData(colorName, hexCode) {
+            localStorage.setItem('hopweb_app_colour', hexCode);
+            applySavedColour();
+            showAlert("Colour Saved", colorName + " colour has been saved and applied to the App!", "OK");
+            showScreen('screen-settings');
+        }
+
+        function applySavedColour() {
+            const savedColor = localStorage.getItem('hopweb_app_colour');
+            if(savedColor) {
+                document.documentElement.style.setProperty('--accent-blue', savedColor);
+            }
+        }
+
+        /* --- ideaSky STORE LOGIC & PREMIUM CONTROLS --- */
+        function setSkyFilter(type) {
+            activeSkyFilter = type;
+            document.getElementById('filter-free-btn').classList.remove('active');
+            document.getElementById('filter-pro-btn').classList.remove('active');
+            
+            if(type === 'free') {
+                document.getElementById('filter-free-btn').classList.add('active');
+            } else {
+                document.getElementById('filter-pro-btn').classList.add('active');
+            }
+            renderIdeaSkyStore();
+        }
+
+        function renderIdeaSkyStore() {
+            const container = document.getElementById('sky-file-list');
+            container.innerHTML = '';
+            
+            // Filters based on premium code status logic setup
+            const filteredFiles = ideaSkyFiles.filter(f => {
+                if(activeSkyFilter === 'pro') return f.isPro === true;
+                return !f.isPro;
+            });
+
+            if(filteredFiles.length === 0) {
+                container.innerHTML = '<div class="empty-text" style="text-align:center; width:100%;">No source codes found here.</div>';
+                return;
+            }
+
+            filteredFiles.forEach(file => {
+                const card = document.createElement('div');
+                card.className = 'sky-card';
+                card.onclick = () => openSkyDownloadBox(file);
+                
+                // Enhanced Badge Html using Material Symbols (Coin/Amount Logo Added)
+                const badgeHtml = file.isPro ? 
+                    `<div class="badge-premium"><span class="material-symbols-rounded amount-logo">monetization_on</span> ৳ ${file.amount}</div>` : 
+                    `<div class="badge-free">FREE</div>`;
+
+                const iconHtml = file.isPro ? 'lock' : 'download_for_offline';
+                
+                // Check if Firebase provided an image URL to show Thumbnail, else show icon
+                const imageContentHtml = file.imageUrl 
+                    ? `<img src="${file.imageUrl}" class="sky-img-thumbnail" alt="preview" onerror="this.outerHTML='<span class=\\'material-symbols-rounded\\'>${file.isPro ? 'lock_premium' : 'description'}</span>'"/>` 
+                    : `<span class="material-symbols-rounded">${file.isPro ? 'lock_premium' : 'description'}</span>`;
+
+                card.innerHTML = `
+                    <div class="sky-img-wrapper">
+                        ${imageContentHtml}
+                    </div>
+                    <div class="sky-details">
+                        <h4>${file.name}</h4>
+                        <div class="sky-meta">
+                            <span><span class="material-symbols-rounded" style="font-size:14px; color:var(--accent-orange);">hard_drive</span>${file.size}</span>
+                            <span><span class="material-symbols-rounded" style="font-size:14px; color:var(--accent-green);">verified_user</span>HTML Code</span>
+                            ${badgeHtml}
+                        </div>
+                    </div>
+                    <span class="material-symbols-rounded sky-action-icon">${iconHtml}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openSkyDownloadBox(file) {
+            selectedSkyFile = file;
+
+            // Script intercept checks if code item requires paid premium unlock token logic
+            if(file.isPro) {
+                showAlert("Pro Lock Active", `This Premium project framework costs ৳ ${file.amount}. Please contact customer support admin dashboard verification setup to unlock code source layout.`, "GET CODE UNLOCK");
+                return;
+            }
+
+            document.getElementById('sky-dl-name').innerText = file.name;
+            document.getElementById('sky-dl-size').innerText = file.size;
+            
+            document.getElementById('sky-dl-btn').style.display = 'flex';
+            document.getElementById('sky-dl-progress-bg').style.display = 'none';
+            document.getElementById('sky-dl-status').style.display = 'none';
+            document.getElementById('sky-dl-spinner').classList.remove('active');
+            document.getElementById('sky-dl-icon').innerText = 'description';
+            document.getElementById('sky-dl-icon').style.color = 'var(--accent-orange)';
+            
+            document.getElementById('modal-sky-download').classList.add('active');
+        }
+
+        function startSkyDownload() {
+            if(!selectedSkyFile) return;
+
+            const btn = document.getElementById('sky-dl-btn');
+            const progressBg = document.getElementById('sky-dl-progress-bg');
+            const progressFill = document.getElementById('sky-dl-progress-fill');
+            const status = document.getElementById('sky-dl-status');
+            const spinner = document.getElementById('sky-dl-spinner');
+            const icon = document.getElementById('sky-dl-icon');
+
+            btn.style.display = 'none';
+            progressBg.style.display = 'block';
+            status.style.display = 'block';
+            spinner.classList.add('active');
+            icon.innerText = 'downloading';
+            icon.style.color = 'var(--accent-blue)';
+
+            let duration = 5400; 
+            let step = 54; 
+            let elapsed = 0;
+
+            let downloadInterval = setInterval(() => {
+                elapsed += step;
+                let percentage = (elapsed / duration) * 100;
+                
+                if (percentage >= 100) {
+                    percentage = 100;
+                    clearInterval(downloadInterval);
+                    
+                    progressFill.style.width = '100%';
+                    status.innerText = "Extracting & Creating Project...";
+                    
+                    setTimeout(() => {
+                        const id = 'proj_' + Date.now();
+                        const dateStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                        
+                        const importedProject = {
+                            id: id,
+                            name: selectedSkyFile.name + " (Sky)",
+                            date: dateStr,
+                            files: {
+                                'index.html': selectedSkyFile.code,
+                                'style.css': '/* Sky Auto-generated Setup */\nbody { margin: 0; }',
+                                'script.js': '// Imported Project Script Log\nconsole.log("Sky Project Loaded Ready");'
+                            }
+                        };
+
+                        projects.push(importedProject);
+                        saveData();
+                        saveToFirebase(importedProject);
+                        closeModals();
+                        
+                        document.querySelectorAll('.bottom-nav .nav-item').forEach(item => item.classList.remove('active'));
+                        const homeTab = document.querySelector('.bottom-nav .nav-item:first-child');
+                        if (homeTab) homeTab.classList.add('active');
+                        showScreen('screen-home');
+                        
+                    }, 500);
+                } else {
+                    progressFill.style.width = percentage + '%';
+                    status.innerText = `Downloading Code Assets... ${Math.floor(percentage)}%`;
+                }
+            }, step);
+        }
+
+        /* --- PROJECT MANAGEMENT --- */
+        function createProject() {
+            const name = document.getElementById('new-project-name').value || "My Website";
+            const id = 'proj_' + Date.now();
+            const dateStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+            const newProj = {
+                id: id,
+                name: name,
+                date: dateStr,
+                files: {
+                    'index.html': defaultHTML,
+                    'style.css': '/* Main CSS */\nbody { margin: 0; }',
+                    'script.js': '// Main JS\nconsole.log("Hello HopWeb");'
+                }
+            };
+
+            projects.push(newProj);
+            saveData();
+            closeModals();
+            renderHome();
+            saveToFirebase(newProj);
+        }
+
+        function openProjectMenu(id, name) {
+            activeContextProjectId = id;
+            document.getElementById('context-project-name').innerText = name;
+            document.getElementById('modal-project-context').classList.add('active');
+        }
+
+        function renameProjectAction() {
+            closeModals();
+            if (!activeContextProjectId) return;
+            const proj = projects.find(p => p.id === activeContextProjectId);
+            const newName = prompt("Rename Project:", proj.name);
+            if (newName && newName.trim() !== "") {
+                proj.name = newName.trim();
+                saveData();
+                renderHome();
+                saveToFirebase(proj);
+            }
+        }
+
+        function exportProjectAction() {
+            closeModals();
+            alert("Export to ZIP feature coming soon!");
+        }
+
+        function deleteProjectAction() {
+            closeModals();
+            if (!activeContextProjectId) return;
+            const proj = projects.find(p => p.id === activeContextProjectId);
+            document.getElementById('delete-projectname-display').innerText = proj.name;
+            document.getElementById('modal-delete-project').classList.add('active');
+        }
+
+        function confirmDeleteProject() {
+            if (!activeContextProjectId) return;
+            projects = projects.filter(p => p.id !== activeContextProjectId);
+            saveData();
+            renderHome();
+            closeModals();
+            
+            if(database) {
+                database.ref('users/' + userId + '/projects/' + activeContextProjectId).remove();
+            }
+        }
+
+        function renderHome() {
+            const list = document.getElementById('project-list');
+            list.innerHTML = '';
+
+            if (projects.length === 0) {
+                list.innerHTML = '<div class="empty-text">No projects.</div>';
+                return;
+            }
+
+            projects.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'project-card';
+                
+                let pressTimer;
+                let isLongPress = false;
+
+                div.addEventListener('touchstart', (e) => {
+                    isLongPress = false;
+                    pressTimer = setTimeout(() => {
+                        isLongPress = true;
+                        openProjectMenu(p.id, p.name);
+                    }, 600); 
+                });
+
+                div.addEventListener('touchend', () => clearTimeout(pressTimer));
+                div.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+                div.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    openProjectMenu(p.id, p.name);
+                };
+
+                div.onclick = (e) => {
+                    if (isLongPress) return; 
+                    openProject(p.id);
+                };
+
+                div.innerHTML = `
+                    <div class="logo-svg" style="transform: scale(0.85);">
+                        <div class="logo-rect"></div>
+                        <div class="logo-dot"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3>${p.name}</h3>
+                        <p>${p.date}</p>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function openProject(id) {
+            currentProjectId = id;
+            const proj = projects.find(p => p.id === id);
+            document.getElementById('fm-project-name').innerText = proj.name;
+            renderFiles();
+            showScreen('screen-files');
+        }
+
+        function openFileMenu(filename) {
+            activeContextFile = filename;
+            document.getElementById('context-filename-header').innerText = filename;
+            document.getElementById('modal-file-context').classList.add('active');
+        }
+
+        function renameFileAction() {
+            closeModals();
+            if (!activeContextFile) return;
+            const newName = prompt("Rename file:", activeContextFile);
+            if (newName && newName !== activeContextFile) {
+                const proj = projects.find(p => p.id === currentProjectId);
+                if (proj.files[newName]) {
+                    alert("A file with this name already exists!");
+                    return;
+                }
+                proj.files[newName] = proj.files[activeContextFile];
+                delete proj.files[activeContextFile];
+                saveData();
+                renderFiles();
+                saveToFirebase(proj);
+            }
+        }
+
+        function deleteFileAction() {
+            closeModals();
+            if (!activeContextFile) return;
+            document.getElementById('delete-filename-display').innerText = activeContextFile;
+            document.getElementById('modal-delete').classList.add('active');
+        }
+
+        function confirmDeleteFile() {
+            if (!activeContextFile) return;
+            const proj = projects.find(p => p.id === currentProjectId);
+            
+            delete proj.files[activeContextFile];
+            saveData();
+            renderFiles();
+            saveToFirebase(proj);
+            closeModals();
+        }
+
+        function renderFiles() {
+            const proj = projects.find(p => p.id === currentProjectId);
+            const list = document.getElementById('file-list');
+            list.innerHTML = '';
+
+            list.innerHTML += `
+                <div class="file-item">
+                    <div class="logo-svg" style="transform: scale(0.65);">
+                        <div class="logo-rect"></div>
+                        <div class="logo-dot"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 style="font-size:14px;">favicon.png</h3>
+                        <p>${proj.date}</p>
+                    </div>
+                </div>
+            `;
+
+            Object.keys(proj.files).forEach(filename => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                
+                let pressTimer;
+                let isLongPress = false;
+                
+                div.addEventListener('touchstart', (e) => {
+                    isLongPress = false;
+                    pressTimer = setTimeout(() => {
+                        isLongPress = true;
+                        openFileMenu(filename);
+                    }, 600); 
+                });
+                
+                div.addEventListener('touchend', () => clearTimeout(pressTimer));
+                div.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+                div.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    openFileMenu(filename);
+                };
+
+                div.onclick = (e) => {
+                    if (isLongPress) return; 
+                    openEditor(filename);
+                };
+
+                div.innerHTML = `
+                    <div class="file-icon">
+                        <span class="material-symbols-rounded">description</span>
+                    </div>
+                    <div class="project-info">
+                        <h3 style="font-size:14px;">${filename}</h3>
+                        <p>${proj.date}</p>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        let currentFileExtension = '.html';
+
+        function createNewFile() {
+            document.getElementById('new-file-name-input').value = '';
+            document.getElementById('modal-create-file').classList.add('active');
+        }
+
+        function selectFileType(element, ext) {
+            document.querySelectorAll('.type-pill').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            currentFileExtension = ext;
+            document.getElementById('new-file-extension').innerText = ext;
+        }
+
+        function confirmCreateFile() {
+            const baseName = document.getElementById('new-file-name-input').value.trim();
+            
+            if(!baseName) {
+                alert("Please enter a file name.");
+                return;
+            }
+            
+            const fullName = baseName + currentFileExtension;
+            const proj = projects.find(p => p.id === currentProjectId);
+            
+            if(proj.files[fullName] !== undefined) {
+                alert("A file with this name already exists!");
+                return;
+            }
+
+            proj.files[fullName] = "";
+            saveData();
+            renderFiles();
+            saveToFirebase(proj);
+            closeModals();
+        }
+
+        function triggerHtmlUpload() {
+            document.getElementById('html-file-uploader').click();
+        }
+
+        function handleHtmlFileUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (!file.name.endsWith('.html')) {
+                alert("Please select a valid .html file!");
+                input.value = ""; 
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fileContent = e.target.result;
+                const proj = projects.find(p => p.id === currentProjectId);
+                
+                if (proj) {
+                    proj.files[file.name] = fileContent;
+                    saveData();
+                    renderFiles();
+                    saveToFirebase(proj);
+                    alert(`"${file.name}" uploaded and converted to code successfully!`);
+                }
+                input.value = ""; 
+            };
+            
+            reader.readAsText(file);
+        }
+
+        const editor = document.getElementById('code-editor');
+        const lineNumbers = document.getElementById('line-numbers');
+
+        function openEditor(filename) {
+            currentFilename = filename;
+            const proj = projects.find(p => p.id === currentProjectId);
+            document.getElementById('editor-filename').innerText = filename;
+            editor.value = proj.files[filename];
+            updateEditor();
+            showScreen('screen-editor');
+        }
+
+        function updateEditor() {
+            const lines = editor.value.split('\n').length;
+            lineNumbers.innerHTML = Array(lines).fill(0).map((_, i) => i + 1).join('<br>');
+            
+            const proj = projects.find(p => p.id === currentProjectId);
+            proj.files[currentFilename] = editor.value;
+        }
+
+        editor.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = editor.scrollTop;
+        });
+
+        editor.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                insertText('    ');
+            }
+        });
+
+        function insertText(text) {
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.value = editor.value.substring(0, start) + text + editor.value.substring(end);
+            editor.selectionStart = editor.selectionEnd = start + text.length;
+            updateEditor();
+            editor.focus();
+        }
+
+        function saveCurrentFile() {
+            saveData();
+            const proj = projects.find(p => p.id === currentProjectId);
+            saveToFirebase(proj);
+
+            editor.style.background = '#1a2e1a';
+            setTimeout(() => editor.style.background = 'transparent', 200);
+        }
+
+        function runPreview() {
+            saveCurrentFile();
+            const proj = projects.find(p => p.id === currentProjectId);
+            
+            let targetFile = (currentFilename && currentFilename.endsWith('.html')) ? currentFilename : 'index.html';
+            
+            let htmlContent = proj.files[targetFile] || `<h1>No ${targetFile} found</h1>`;
+            
+            if(proj.files['style.css']) {
+                htmlContent = htmlContent.replace('</head>', `<style>${proj.files['style.css']}</style></head>`);
+            }
+            if(proj.files['script.js']) {
+                htmlContent = htmlContent.replace('</body>', `<script>${proj.files['script.js']}<\/script></body>`);
+            }
+
+            const previewFrame = document.getElementById('preview-frame');
+            previewFrame.srcdoc = htmlContent;
+            showScreen('screen-preview');
+        }
+
+        function toggleFullScreenPreview() {
+            const previewScreen = document.getElementById('screen-preview');
+            const icon = document.querySelector('.fullscreen-btn');
+            
+            if (!document.fullscreenElement) {
+                if (previewScreen.requestFullscreen) {
+                    previewScreen.requestFullscreen();
+                } else if (previewScreen.webkitRequestFullscreen) { 
+                    previewScreen.webkitRequestFullscreen();
+                } else if (previewScreen.msRequestFullscreen) { 
+                    previewScreen.msRequestFullscreen();
+                }
+                icon.innerText = 'fullscreen_exit';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) { 
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { 
+                    document.msExitFullscreen();
+                }
+                icon.innerText = 'fullscreen';
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('hopweb_projects', JSON.stringify(projects));
+        }
+
+        // Initialize Authentication flow first on page load
+        checkAuthState();
+        applySavedColour(); // Load color immediately
+        
+        setInterval(() => {
+            if(currentProjectId && currentFilename) {
+                saveData();
+            }
+        }, 10000);
+
+        /* --- SETTINGS PAGE JAVASCRIPT LOGIC --- */
+        document.getElementById('nav-settings-btn').addEventListener('click', () => {
+            showScreen('screen-settings');
+        });
+
+        function openTelegramLink() {
+            if (window.telegramLink) {
+                window.open(window.telegramLink, '_blank');
+            } else {
+                showAlert("Notice", "Telegram link not found in database.", "OK");
+            }
+        }
+
+        function setupVersionCheck() {
+            if(database) {
+                database.ref('appSettings/version').on('value', (snapshot) => {
+                    const version = snapshot.val();
+                    const versionDisplay = document.getElementById('app-version-display');
+                    if(versionDisplay) {
+                        versionDisplay.innerText = version ? version : "v1.0.0 (Local)";
+                    }
+                });
+            }
+        }
+
+        // --- UPDATED FIREBASE FETCH SCRIPT TO SUPPORT IMAGES ---
+        function listenToIdeaSkyFirebase() {
+            if (!database) {
+                console.warn("Firebase not initialized. Using offline sample data for ideaSky.");
+                return;
+            }
+
+            database.ref('ideaSkyStore').on('value', (snapshot) => {
+                const data = snapshot.val();
+                
+                if (data) {
+                    ideaSkyFiles.length = 0; 
+                    
+                    Object.keys(data).forEach(key => {
+                        const item = data[key];
+                        
+                        if (item.code && (item.code.includes('<!DOCTYPE html>') || item.code.includes('<html>'))) {
+                            ideaSkyFiles.push({
+                                id: key,
+                                name: item.name || 'Unnamed Project',
+                                size: item.size || '1.0 MB',
+                                isPro: item.isPro || false, // Firebase runtime configuration verification
+                                amount: item.amount || 0, // Amount allocation
+                                imageUrl: item.imageUrl || item.image || null, // Firebase URL Check for Display
+                                code: item.code
+                            });
+                        }
+                    });
+
+                    if (document.getElementById('screen-ideasky').classList.contains('active')) {
+                        renderIdeaSkyStore();
+                    }
+                }
+            }, (error) => {
+                console.error("Firebase store loading failed: ", error);
+            });
+        }
+
+        if (database) {
+            listenToIdeaSkyFirebase();
+        }
+    </script>
+<script>
+    (function() {
+        const loadingOverlay = document.createElement('div');
+        loadingOverlay.id = 'auth-loading-overlay';
+        loadingOverlay.innerHTML = `
+            <style>
+                #auth-loading-overlay {
+                    position: fixed;
+                    top: 0; left: 0; width: 100vw; height: 100vh;
+                    background: rgba(20, 20, 20, 0.85);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
+                    display: none;
+                    justify-content: center;
+                    align-items: center;
+                    flex-direction: column;
+                    z-index: 99999;
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                }
+                .auth-spinner {
+                    width: 60px; height: 60px;
+                    border: 4px solid rgba(59, 130, 246, 0.15);
+                    border-top-color: var(--accent-blue);
+                    border-radius: 50%;
+                    animation: auth-spin 1s linear infinite;
+                    margin-bottom: 20px;
+                    box-shadow: 0 0 15px rgba(0, 122, 255, 0.3);
+                }
+                @keyframes auth-spin {
+                    to { transform: rotate(360deg); }
+                }
+                .auth-loading-text {
+                    color: #ffffff;
+                    font-size: 16px;
+                    font-weight: 600;
+                    letter-spacing: 0.5px;
+                    font-family: 'Inter', sans-serif;
+                }
+            </style>
+            <div class="auth-spinner"></div>
+            <div class="auth-loading-text">Please wait...</div>
+        `;
+        document.body.appendChild(loadingOverlay);
+
+        const originalHandleLogin = window.handleLogin;
+        const originalHandleSignup = window.handleSignup;
+
+        window.handleLogin = function() {
+            loadingOverlay.style.display = 'flex';
+            setTimeout(() => loadingOverlay.style.opacity = '1', 10);
+            
+            setTimeout(() => {
+                loadingOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                    if (typeof originalHandleLogin === 'function') {
+                        originalHandleLogin();
+                    }
+                }, 300);
+            }, 4500); 
+        };
+
+        window.handleSignup = function() {
+            loadingOverlay.style.display = 'flex';
+            setTimeout(() => loadingOverlay.style.opacity = '1', 10);
+            
+            setTimeout(() => {
+                loadingOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                    if (typeof originalHandleSignup === 'function') {
+                        originalHandleSignup();
+                    }
+                }, 300);
+            }, 4500);
+        };
+    })();
+</script>
+</body>
+      </html>
